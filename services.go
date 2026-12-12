@@ -3,6 +3,7 @@ package mackerel
 import (
 	"context"
 	"fmt"
+	"net/url"
 )
 
 // Service represents Mackerel "service".
@@ -74,14 +75,14 @@ func (c *Client) ListServiceMetricNamesContext(ctx context.Context, serviceName 
 
 // DeleteServiceGraphDef deletes a service metrics graph definition.
 func (c *Client) DeleteServiceGraphDef(serviceName string, graphName string) error {
-	path := fmt.Sprintf("/api/v0/services/%s/graph-defs/%s", serviceName, graphName)
+	path := fmt.Sprintf("/api/v0/services/%s/graph-defs/%s", url.PathEscape(serviceName), url.PathEscape(graphName))
 	_, err := requestDeleteContext[any](context.Background(), c, path)
 	return err
 }
 
 // DeleteServiceGraphDefContext is like [DeleteServiceGraphDef].
 func (c *Client) DeleteServiceGraphDefContext(ctx context.Context, serviceName string, graphName string) error {
-	path := fmt.Sprintf("/api/v0/services/%s/graph-defs/%s", serviceName, graphName)
+	path := fmt.Sprintf("/api/v0/services/%s/graph-defs/%s", url.PathEscape(serviceName), url.PathEscape(graphName))
 	_, err := requestDeleteContext[any](ctx, c, path)
 	return err
 }

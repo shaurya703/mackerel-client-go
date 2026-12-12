@@ -199,3 +199,23 @@ func TestDeleteServiceGraphDef(t *testing.T) {
 		t.Error("err should be nil but: ", err)
 	}
 }
+
+func TestDeleteServiceGraphDef_EscapesPathSegments(t *testing.T) {
+	serviceName := "my-service"
+	graphName := "graph-name.#"
+	var gotPath string
+	ts := httptest.NewServer(http.HandlerFunc(func(res http.ResponseWriter, req *http.Request) {
+		gotPath = req.URL.EscapedPath()
+		res.Header()["Content-Type"] = []string{"application/json"}
+		fmt.Fprint(res, `{"success":true}`) // nolint
+	}))
+	defer ts.Close()
+
+	client, _ := NewClientWithOptions("dummy-key", ts.URL, false)
+	if err := client.DeleteServiceGraphDef(serviceName, graphName); err != nil {
+		t.Fatal("err should be nil but: ", err)
+	}
+	if want := "/api/v0/services/my-service/graph-defs/graph-name.%23"; gotPath != want {
+		t.Errorf("request path should be %q but: %q", want, gotPath)
+	}
+}
